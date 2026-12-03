@@ -2,8 +2,11 @@ import express from 'express';
 
 import {
     showUserRegistrationForm,
-    processUserRegistrationForm
-} from "./controllers/users.js"; 
+    processUserRegistrationForm,
+    showLoginForm,
+    processLoginForm,
+    processLogout
+} from "./controllers/users.js";
 
 import {
     showOrganizationsPage,
@@ -118,5 +121,10 @@ router.post(
     projectValidation,
     processEditProjectForm
 );
+
+// User login routes
+router.get("/login", showLoginForm);
+router.post("/login", processLoginForm);
+router.get("/logout", processLogout);
 
 export default router;

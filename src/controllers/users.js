@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { createUser } from "../models/users.js";
+import { createUser, authenticateUser } from "../models/users.js";
 
 // Display the registration form
 export function showUserRegistrationForm(req, res) {
@@ -48,4 +48,55 @@ export async function processUserRegistrationForm(req, res) {
 
         return res.redirect("/register");
     }
+}
+
+
+export function showLoginForm(req, res) {
+    res.render("login", {
+        title: "Login"
+    });
+}
+
+export async function processLoginForm(req, res) {
+    const { email, password } = req.body;
+
+    try {
+        const user = await authenticateUser(email, password);
+
+        if (user) {
+            req.session.user = user;
+
+            req.flash("success", "Login successful!");
+
+            if (res.locals.NODE_ENV === "development") {
+                console.log("User logged in:", user);
+            }
+
+            return res.redirect("/");
+        }
+
+        req.flash("error", "Invalid email or password.");
+        return res.redirect("/login");
+
+    } catch (error) {
+        console.error("Error during login:", error);
+
+        req.flash(
+            "error",
+            "An error occurred during login. Please try again."
+        );
+
+        return res.redirect("/login");
+    }
+}
+
+export async function processLogout(req, res) {
+    req.session.destroy((error) => {
+        if (error) {
+            console.error("Error destroying session:", error);
+            return res.redirect("/");
+        }
+
+        res.redirect("/login");
+    });
 }
