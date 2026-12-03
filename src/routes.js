@@ -1,6 +1,11 @@
 import express from 'express';
 
 import {
+    showUserRegistrationForm,
+    processUserRegistrationForm
+} from "./controllers/users.js"; 
+
+import {
     showOrganizationsPage,
     showOrganizationDetailsPage,
     showNewOrganizationForm,
@@ -103,6 +108,10 @@ router.post(
 
 // Routes to edit an existing service project
 router.get('/edit-project/:id', showEditProjectForm);
+
+// Registration routes
+router.get("/register", showUserRegistrationForm);
+router.post("/register", processUserRegistrationForm);
 
 router.post(
     '/edit-project/:id',
