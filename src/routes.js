@@ -9,6 +9,7 @@ import {
     processLogout,
     requireLogin,
     showDashboard,
+    showUsers,
     requireRole
 } from "./controllers/users.js";
 
@@ -168,5 +169,8 @@ router.get('/logout', processLogout);
 
 // Protected dashboard route (ALL LOGGED-IN USERS)
 router.get('/dashboard', requireLogin, showDashboard);
+
+// Registered users page (ADMIN ONLY)
+router.get("/users", requireRole("admin"), showUsers);
 
 export default router;

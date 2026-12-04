@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { createUser, authenticateUser } from "../models/users.js";
+import { getAllUsers } from "../models/users.js";
 
 // Display the registration form
 export function showUserRegistrationForm(req, res) {
@@ -152,3 +153,17 @@ export const requireRole = (role) => {
         next();
     };
 };
+
+// Display all registered users (ADMIN ONLY)
+export async function showUsers(req, res, next) {
+    try {
+        const users = await getAllUsers();
+
+        res.render("users", {
+            title: "Registered Users",
+            users
+        });
+    } catch (error) {
+        next(error);
+    }
+}
