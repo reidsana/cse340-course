@@ -72,7 +72,7 @@ export async function processLoginForm(req, res) {
                 console.log("User logged in:", user);
             }
 
-            return res.redirect("/");
+            return res.redirect("/dashboard");
         }
 
         req.flash("error", "Invalid email or password.");
@@ -100,3 +100,55 @@ export async function processLogout(req, res) {
         res.redirect("/login");
     });
 }
+
+
+export function requireLogin(req, res, next) {
+    if (!req.session || !req.session.user) {
+        req.flash(
+            "error",
+            "You must be logged in to access that page."
+        );
+
+        return res.redirect("/login");
+    }
+
+    next();
+}
+
+
+export function showDashboard(req, res) {
+    const user = req.session.user;
+
+    res.render("dashboard", {
+        title: "Dashboard",
+        name: user.name,
+        email: user.email
+    });
+}
+
+/**
+ * Middleware factory to require a specific role
+ */
+export const requireRole = (role) => {
+    return (req, res, next) => {
+        // Check if the user is logged in
+        if (!req.session || !req.session.user) {
+            req.flash(
+                "error",
+                "You must be logged in to access this page."
+            );
+            return res.redirect("/login");
+        }
+
+        // Check if the user has the required role
+        if (req.session.user.role_name !== role) {
+            req.flash(
+                "error",
+                "You do not have permission to access this page."
+            );
+            return res.redirect("/");
+        }
+
+        next();
+    };
+};

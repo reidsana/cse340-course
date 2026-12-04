@@ -1,3 +1,4 @@
+
 import express from 'express';
 
 import {
@@ -5,7 +6,10 @@ import {
     processUserRegistrationForm,
     showLoginForm,
     processLoginForm,
-    processLogout
+    processLogout,
+    requireLogin,
+    showDashboard,
+    requireRole
 } from "./controllers/users.js";
 
 import {
@@ -17,7 +21,6 @@ import {
     processEditOrganizationForm,
     organizationValidation
 } from './controllers/organizations.js';
-
 
 import {
     showProjectsPage,
@@ -42,7 +45,6 @@ import {
 
 const router = express.Router();
 
-
 // Organizations list
 router.get('/organizations', showOrganizationsPage);
 
@@ -58,73 +60,113 @@ router.get('/project/:id', showProjectDetailsPage);
 // Category details
 router.get('/category/:id', showCategoryDetailsPage);
 
-// Routes for creating a new category
-router.get('/new-category', showNewCategoryForm);
+// Routes for creating a new category (ADMIN ONLY)
+router.get(
+    '/new-category',
+    requireRole('admin'),
+    showNewCategoryForm
+);
 
 router.post(
     '/new-category',
+    requireRole('admin'),
     categoryValidation,
     processNewCategoryForm
 );
 
-// Routes for editing an existing category
-router.get('/edit-category/:id', showEditCategoryForm);
+// Routes for editing an existing category (ADMIN ONLY)
+router.get(
+    '/edit-category/:id',
+    requireRole('admin'),
+    showEditCategoryForm
+);
 
 router.post(
     '/edit-category/:id',
+    requireRole('admin'),
     categoryValidation,
     processEditCategoryForm
 );
 
-// Route for new organization page
-router.get('/new-organization', showNewOrganizationForm);
+// Routes for creating a new organization (ADMIN ONLY)
+router.get(
+    '/new-organization',
+    requireRole('admin'),
+    showNewOrganizationForm
+);
 
-// Route to handle new organization form submission
-router.post('/new-organization', organizationValidation, processNewOrganizationForm);
+router.post(
+    '/new-organization',
+    requireRole('admin'),
+    organizationValidation,
+    processNewOrganizationForm
+);
 
-// Route to display the edit organization form
-router.get('/edit-organization/:id', showEditOrganizationForm);
+// Routes for editing an existing organization (ADMIN ONLY)
+router.get(
+    '/edit-organization/:id',
+    requireRole('admin'),
+    showEditOrganizationForm
+);
 
-// Route to handle the edit organization form submission
 router.post(
     '/edit-organization/:id',
+    requireRole('admin'),
     organizationValidation,
     processEditOrganizationForm
 );
 
-// Route for new service project page
-router.get('/new-project', showNewProjectForm);
+// Routes for creating a new service project (ADMIN ONLY)
+router.get(
+    '/new-project',
+    requireRole('admin'),
+    showNewProjectForm
+);
 
-// Route to handle new service project form submission
-router.post('/new-project', projectValidation, processNewProjectForm);
+router.post(
+    '/new-project',
+    requireRole('admin'),
+    projectValidation,
+    processNewProjectForm
+);
 
-// Routes to handle assigning categories to a project
+// Routes for assigning categories to a project (ADMIN ONLY)
 router.get(
     '/assign-categories/:projectId',
+    requireRole('admin'),
     showAssignCategoriesForm
 );
 
 router.post(
     '/assign-categories/:projectId',
+    requireRole('admin'),
     processAssignCategoriesForm
 );
 
-// Routes to edit an existing service project
-router.get('/edit-project/:id', showEditProjectForm);
-
-// Registration routes
-router.get("/register", showUserRegistrationForm);
-router.post("/register", processUserRegistrationForm);
+// Routes for editing an existing service project (ADMIN ONLY)
+router.get(
+    '/edit-project/:id',
+    requireRole('admin'),
+    showEditProjectForm
+);
 
 router.post(
     '/edit-project/:id',
+    requireRole('admin'),
     projectValidation,
     processEditProjectForm
 );
 
+// Registration routes
+router.get('/register', showUserRegistrationForm);
+router.post('/register', processUserRegistrationForm);
+
 // User login routes
-router.get("/login", showLoginForm);
-router.post("/login", processLoginForm);
-router.get("/logout", processLogout);
+router.get('/login', showLoginForm);
+router.post('/login', processLoginForm);
+router.get('/logout', processLogout);
+
+// Protected dashboard route (ALL LOGGED-IN USERS)
+router.get('/dashboard', requireLogin, showDashboard);
 
 export default router;
