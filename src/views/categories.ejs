@@ -6,33 +6,35 @@
     </section>
 
     <section class="projects-section">
-        <p>
-            <a href="/new-category">Add New Category</a>
-        </p>
+        <% if (user && user.role_name==='admin' ) { %>
+            <p>
+                <a href="/new-category">Add New Category</a>
+            </p>
+            <% } %>
 
-        <% if (categories && categories.length> 0) { %>
+                <% if (categories && categories.length> 0) { %>
 
-            <div class="projects-container">
+                    <div class="projects-container">
 
-                <% categories.forEach(category=> { %>
+                        <% categories.forEach(category=> { %>
 
-                    <article class="project-card">
-                        <h2>
-                            <a href="/category/<%= category.category_id %>">
-                                <%= category.category_name %>
-                            </a>
-                        </h2>
-                    </article>
+                            <article class="project-card">
+                                <h2>
+                                    <a href="/category/<%= category.category_id %>">
+                                        <%= category.category_name %>
+                                    </a>
+                                </h2>
+                            </article>
 
-                    <% }); %>
+                            <% }); %>
 
-            </div>
+                    </div>
 
-            <% } else { %>
+                    <% } else { %>
 
-                <p>No categories are currently available.</p>
+                        <p>No categories are currently available.</p>
 
-                <% } %>
+                        <% } %>
 
     </section>
 

@@ -7,9 +7,11 @@
         </h1>
         <p>Find opportunities to volunteer and make a difference.</p>
 
-        <p>
-            <a href="/new-project">Add New Service Project</a>
-        </p>
+        <% if (user && user.role_name==='admin' ) { %>
+            <p>
+                <a href="/new-project">Add New Service Project</a>
+            </p>
+            <% } %>
     </section>
 
     <section class="projects-section">

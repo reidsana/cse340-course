@@ -9,53 +9,56 @@
 
     <section class="projects-section">
 
-        <p>
-            <a href="/edit-category/<%= category.category_id %>">
-                Edit Category
-            </a>
-        </p>
 
-        <% if (projects && projects.length> 0) { %>
+        <% if (user && user.role_name==='admin' ) { %>
+            <p>
+                <a href="/edit-category/<%= category.category_id %>">
+                    Edit Category
+                </a>
+            </p>
+            <% } %>
 
-            <div class="projects-container">
+                <% if (projects && projects.length> 0) { %>
 
-                <% projects.forEach(project=> { %>
+                    <div class="projects-container">
 
-                    <article class="project-card">
+                        <% projects.forEach(project=> { %>
 
-                        <h2>
-                            <a href="/project/<%= project.project_id %>">
-                                <%= project.title %>
-                            </a>
-                        </h2>
+                            <article class="project-card">
 
-                        <p>
-                            <strong>Description:</strong>
-                            <%= project.description %>
-                        </p>
+                                <h2>
+                                    <a href="/project/<%= project.project_id %>">
+                                        <%= project.title %>
+                                    </a>
+                                </h2>
 
-                        <p>
-                            <strong>Date:</strong>
-                            <%= new Date(project.project_date).toLocaleDateString( 'en-US' , { timeZone: 'UTC' ,
-                                year: 'numeric' , month: 'long' , day: 'numeric' } ) %>
-                        </p>
+                                <p>
+                                    <strong>Description:</strong>
+                                    <%= project.description %>
+                                </p>
 
-                        <p>
-                            <strong>Location:</strong>
-                            <%= project.location %>
-                        </p>
+                                <p>
+                                    <strong>Date:</strong>
+                                    <%= new Date(project.project_date).toLocaleDateString( 'en-US' , { timeZone: 'UTC' ,
+                                        year: 'numeric' , month: 'long' , day: 'numeric' } ) %>
+                                </p>
 
-                    </article>
+                                <p>
+                                    <strong>Location:</strong>
+                                    <%= project.location %>
+                                </p>
 
-                    <% }); %>
+                            </article>
 
-            </div>
+                            <% }); %>
 
-            <% } else { %>
+                    </div>
 
-                <p>No projects are currently available in this category.</p>
+                    <% } else { %>
 
-                <% } %>
+                        <p>No projects are currently available in this category.</p>
+
+                        <% } %>
 
     </section>
 
