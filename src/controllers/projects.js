@@ -5,7 +5,10 @@ import {
     getUpcomingProjects,
     getProjectDetails,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    getVolunteerProjects
 } from '../models/projects.js';
 
 import {
@@ -87,10 +90,24 @@ const showProjectDetailsPage = async (req, res, next) => {
 
         const categories = await getCategoriesByProjectId(projectId);
 
+        let isVolunteer = false;
+
+        if (req.session.user) {
+            const volunteerProjects = await getVolunteerProjects(
+                req.session.user.user_id
+            );
+
+            isVolunteer = volunteerProjects.some(
+                volunteerProject =>
+                    volunteerProject.project_id === Number(projectId)
+            );
+        }
+
         res.render('project', {
             title: 'Project Details',
             project,
-            categories
+            categories,
+            isVolunteer
         });
     } catch (error) {
         next(error);
@@ -226,6 +243,44 @@ const processEditProjectForm = async (req, res, next) => {
     }
 };
 
+// Add a logged-in user as a project volunteer
+const processVolunteerSignup = async (req, res, next) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+
+        await addVolunteer(userId, projectId);
+
+        req.flash(
+            'success',
+            'You have successfully signed up to volunteer for this project!'
+        );
+
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Remove a logged-in user from a project's volunteer list
+const processVolunteerRemoval = async (req, res, next) => {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+
+        await removeVolunteer(userId, projectId);
+
+        req.flash(
+            'success',
+            'You have successfully removed yourself from this project.'
+        );
+
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Export controller functions and validation rules
 export {
     showProjectsPage,
@@ -234,5 +289,8 @@ export {
     processNewProjectForm,
     projectValidation,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    processVolunteerSignup,
+    processVolunteerRemoval
 };
+

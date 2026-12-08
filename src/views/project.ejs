@@ -70,6 +70,21 @@
                     </a>
                 </p>
                 <% } %>
+
+                    <% if (user) { %>
+                        <% if (isVolunteer) { %>
+                            <p>You are volunteering for this project.</p>
+
+                            <form action="/project/<%= project.project_id %>/volunteer/remove" method="POST">
+                                <button type="submit">Remove Me as a Volunteer</button>
+                            </form>
+                            <% } else { %>
+                                <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+                                    <button type="submit">Volunteer for This Project</button>
+                                </form>
+                                <% } %>
+                                    <% } %>
+
         </article>
 
     </section>

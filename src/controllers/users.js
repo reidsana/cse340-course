@@ -1,6 +1,10 @@
 import bcrypt from "bcrypt";
 import { createUser, authenticateUser } from "../models/users.js";
 import { getAllUsers } from "../models/users.js";
+import {
+    getVolunteerProjects,
+    removeVolunteer
+} from "../models/projects.js";
 
 // Display the registration form
 export function showUserRegistrationForm(req, res) {
@@ -117,16 +121,41 @@ export function requireLogin(req, res, next) {
 }
 
 
-export function showDashboard(req, res) {
-    const user = req.session.user;
+export async function showDashboard(req, res, next) {
+    try {
+        const user = req.session.user;
 
-    res.render("dashboard", {
-        title: "Dashboard",
-        name: user.name,
-        email: user.email
-    });
+        const volunteerProjects = await getVolunteerProjects(user.user_id);
+
+        res.render("dashboard", {
+            title: "Dashboard",
+            name: user.name,
+            email: user.email,
+            volunteerProjects
+        });
+    } catch (error) {
+        next(error);
+    }
 }
 
+// Remove a volunteer project from the dashboard
+export async function processDashboardVolunteerRemoval(req, res, next) {
+    try {
+        const userId = req.session.user.user_id;
+        const projectId = req.params.id;
+
+        await removeVolunteer(userId, projectId);
+
+        req.flash(
+            "success",
+            "You have successfully removed yourself from this project."
+        );
+
+        res.redirect("/dashboard");
+    } catch (error) {
+        next(error);
+    }
+}
 /**
  * Middleware factory to require a specific role
  */

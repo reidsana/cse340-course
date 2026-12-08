@@ -323,14 +323,38 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+
+
 -- ========================================
--- 16. VERIFY ROLES
+-- 16. CREATE PROJECT VOLUNTEERS TABLE
+-- ========================================
+
+CREATE TABLE project_volunteers (
+    user_id INTEGER NOT NULL,
+    project_id INTEGER NOT NULL,
+    signup_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (user_id, project_id),
+
+    CONSTRAINT fk_volunteer_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_volunteer_project
+        FOREIGN KEY (project_id)
+        REFERENCES service_project(project_id)
+        ON DELETE CASCADE
+);
+
+-- ========================================
+-- 17. VERIFY ROLES
 -- ========================================
 
 SELECT * FROM roles;
 
 -- ========================================
--- 17. VERIFY USERS
+-- 18. VERIFY USERS
 -- ========================================
 
 SELECT * FROM users;

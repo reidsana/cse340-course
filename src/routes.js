@@ -9,6 +9,7 @@ import {
     processLogout,
     requireLogin,
     showDashboard,
+    processDashboardVolunteerRemoval,
     showUsers,
     requireRole
 } from "./controllers/users.js";
@@ -30,7 +31,9 @@ import {
     processNewProjectForm,
     projectValidation,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    processVolunteerSignup,
+    processVolunteerRemoval
 } from './controllers/projects.js';
 
 import {
@@ -60,6 +63,19 @@ router.get('/project/:id', showProjectDetailsPage);
 
 // Category details
 router.get('/category/:id', showCategoryDetailsPage);
+
+// Volunteer signup and removal routes (LOGGED-IN USERS ONLY)
+router.post(
+    '/project/:id/volunteer',
+    requireLogin,
+    processVolunteerSignup
+);
+
+router.post(
+    '/project/:id/volunteer/remove',
+    requireLogin,
+    processVolunteerRemoval
+);
 
 // Routes for creating a new category (ADMIN ONLY)
 router.get(
@@ -169,6 +185,13 @@ router.get('/logout', processLogout);
 
 // Protected dashboard route (ALL LOGGED-IN USERS)
 router.get('/dashboard', requireLogin, showDashboard);
+
+// Remove a volunteer project from the dashboard (LOGGED-IN USERS ONLY)
+router.post(
+    '/dashboard/volunteer/:id/remove',
+    requireLogin,
+    processDashboardVolunteerRemoval
+);
 
 // Registered users page (ADMIN ONLY)
 router.get("/users", requireRole("admin"), showUsers);
